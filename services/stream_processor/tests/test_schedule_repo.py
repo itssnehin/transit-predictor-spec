@@ -203,9 +203,7 @@ def test_get_resolves_bus_trip_to_schedule() -> None:
     assert schedule.service_date == date(2026, 6, 1)
     # The None-arrival stop (S3) is excluded; times anchor to the service date.
     assert [s.stop_id for s in schedule.stops] == ["S1", "S2", "S4"]
-    assert schedule.stops[0].scheduled_arrival_ts == parse_gtfs_time(
-        date(2026, 6, 1), "08:00:00"
-    )
+    assert schedule.stops[0].scheduled_arrival_ts == parse_gtfs_time(date(2026, 6, 1), "08:00:00")
 
 
 def test_get_unknown_trip_returns_none_and_is_negative_cached() -> None:

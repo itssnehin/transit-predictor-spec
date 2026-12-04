@@ -20,10 +20,10 @@ from typing import Any, TypedDict
 class Envelope(TypedDict):
     """Metadata wrapper added to every Kafka message by the ingester."""
 
-    ingested_at: str        # UTC ISO-8601, e.g. "2026-05-30T08:00:30.123Z"
-    source_feed: str        # "vehicle_positions" | "trip_updates" | "alerts"
-    ingester_version: str   # semver, e.g. "0.1.0"
-    feed_timestamp: int     # FeedHeader.timestamp (POSIX seconds)
+    ingested_at: str  # UTC ISO-8601, e.g. "2026-05-30T08:00:30.123Z"
+    source_feed: str  # "vehicle_positions" | "trip_updates" | "alerts"
+    ingester_version: str  # semver, e.g. "0.1.0"
+    feed_timestamp: int  # FeedHeader.timestamp (POSIX seconds)
 
 
 class KafkaMessage(TypedDict):

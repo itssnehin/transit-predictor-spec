@@ -70,9 +70,7 @@ def parse_gtfs_time(service_date: date, gtfs_time: str) -> datetime:
         The scheduled moment as a timezone-aware UTC datetime.
     """
     hours, minutes, seconds = (int(part) for part in gtfs_time.split(":"))
-    midnight = datetime(
-        service_date.year, service_date.month, service_date.day, tzinfo=BRISBANE_TZ
-    )
+    midnight = datetime(service_date.year, service_date.month, service_date.day, tzinfo=BRISBANE_TZ)
     return (midnight + timedelta(hours=hours, minutes=minutes, seconds=seconds)).astimezone(UTC)
 
 
@@ -248,9 +246,7 @@ class TripTracker:
         )
 
 
-def derive_arrivals(
-    schedule: TripSchedule, observations: list[Observation]
-) -> list[ArrivalEvent]:
+def derive_arrivals(schedule: TripSchedule, observations: list[Observation]) -> list[ArrivalEvent]:
     """Batch convenience: fold a full observation sequence for one trip.
 
     Observations are processed in timestamp order regardless of input order —

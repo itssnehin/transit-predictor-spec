@@ -85,9 +85,7 @@ def run(spark: SparkSession, config: StreamConfig) -> None:
     """Wire the pipeline and block on the streaming query."""
     repo = ScheduleRepository(config.pg_conninfo)
     repo.open()
-    pipeline = ArrivalPipeline(
-        repo, watermark=timedelta(minutes=config.watermark_minutes)
-    )
+    pipeline = ArrivalPipeline(repo, watermark=timedelta(minutes=config.watermark_minutes))
 
     def process_batch(batch: DataFrame, epoch_id: int) -> None:
         raw_rows = [row["raw"] for row in batch.collect()]

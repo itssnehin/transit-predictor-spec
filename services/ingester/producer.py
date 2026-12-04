@@ -53,9 +53,7 @@ class KafkaProducer:
 
         def _on_delivery(err: KafkaError | None, _msg: Message) -> None:
             if err:
-                logger.warning(
-                    "Kafka delivery failed topic=%s key=%s err=%s", topic, key, err
-                )
+                logger.warning("Kafka delivery failed topic=%s key=%s err=%s", topic, key, err)
                 m.kafka_publish_errors_total.labels(feed=topic).inc()
 
         try:

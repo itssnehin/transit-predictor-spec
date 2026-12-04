@@ -19,8 +19,13 @@ def _load(extra: dict | None = None, *, monkeypatch: pytest.MonkeyPatch) -> Inge
         monkeypatch.setenv(k, v)
     # Clear optional vars that might bleed in from the real environment,
     # but only if they were NOT explicitly provided in *extra*.
-    optional_keys = ("TRANSLINK_ALERTS_URL", "POLL_INTERVAL_SECONDS",
-                     "LOG_LEVEL", "METRICS_PORT", "ENABLED_FEEDS")
+    optional_keys = (
+        "TRANSLINK_ALERTS_URL",
+        "POLL_INTERVAL_SECONDS",
+        "LOG_LEVEL",
+        "METRICS_PORT",
+        "ENABLED_FEEDS",
+    )
     for key in optional_keys:
         if key not in extra:
             monkeypatch.delenv(key, raising=False)
