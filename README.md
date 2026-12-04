@@ -6,7 +6,17 @@ Built local-first with Docker Compose, then migrated to AWS for production deplo
 
 ## Status
 
-Pre-development. This repository currently contains specifications only.
+**Phases 0–2 complete; Phase 3 (dbt features) next.** See `docs/ROADMAP.md` for item-level progress.
+
+Working today on the local Docker Compose stack:
+
+- **Ingester** (`services/ingester`): polls TransLink GTFS-RT vehicle positions and produces to Kafka (Redpanda)
+- **Sink** (`services/sink`): drains Kafka to raw NDJSON on MinIO
+- **GTFS loader** (`services/gtfs_loader`): loads the static bus schedule into Postgres
+- **Stream processor** (`services/stream_processor`): Spark Structured Streaming (local mode) that derives observed arrivals and writes the curated `arrivals` Parquet layer to MinIO
+- **Sanity check** (`notebooks/arrivals_sanity_check.ipynb`): `observed_delay_s` distribution on live data
+
+Not yet built: dbt features, trainer, API, orchestration, Terraform/AWS.
 
 ## For LLM Assistants Working On This Project
 
