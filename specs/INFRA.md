@@ -10,7 +10,7 @@ Single `docker-compose.yml` at repo root. All services on a single user-defined 
 |---|---|---|---|
 | `redpanda` | `docker.redpanda.com/redpandadata/redpanda:latest` | 9092 (Kafka), 9644 (admin) | Kafka-compatible single-binary broker |
 | `redpanda-console` | `docker.redpanda.com/redpandadata/console:latest` | 8080 | Web UI for inspecting Kafka |
-| `minio` | `minio/minio:latest` | 9000 (S3 API), 9001 (console) | S3-compatible object store |
+| `minio` | custom (built from source, `infra/docker/minio/`) | 9000 (S3 API), 9001 (console) | S3-compatible object store; upstream images no longer pullable (ADR 0012) |
 | `postgres` | `postgres:16-alpine` | 5432 | Warehouse stand-in + Airflow metadata |
 | `mlflow` | `ghcr.io/mlflow/mlflow:latest` | 5000 | Experiment tracking + model registry |
 | `prometheus` | `prom/prometheus:latest` | 9090 | Metrics scraping |
