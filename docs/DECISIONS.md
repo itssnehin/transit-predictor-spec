@@ -165,6 +165,21 @@ Format:
 - `applyInPandasWithState`: Spark-managed, checkpointed, scalable state — but requires serialising tracker state into Spark schemas, adds pandas+pyarrow, and moves the core logic's testability from plain pytest into the container. Rejected for v1 at this scale; revisit for the cloud deployment if warranted.
 - `flatMapGroupsWithState` via a Scala jar: violates the PySpark mandate outright.
 
+## 0012: Build MinIO from source for the local stack
+
+**Date:** 2026-12-04
+**Status:** Accepted
+**Context:** On a fresh machine, `make up` failed: `minio/minio:RELEASE.2024-10-13T13-34-11Z` (and `:latest`) can no longer be pulled from Docker Hub ("pull access denied"), and `quay.io/minio/minio` returns 401. MinIO has stopped publishing community images. The application code is not MinIO-specific (the sink and `bootstrap.sh` use plain boto3; Spark uses the generic `s3a` connector), so only the Compose service is affected.
+**Decision:** Keep MinIO and compile the same pinned release from source in `infra/docker/minio/Dockerfile` (multi-stage: `golang:1.23-alpine` build, `alpine:3.20` runtime with `curl` for the healthcheck). Compose builds it locally and tags it `transit-predictor/minio:<release>`.
+**Consequences:**
+- *Good:* Zero change to services, env vars, ports, console, docs or specs beyond the image source. The stack is reproducible again from a clean machine.
+- *Cost:* One-time build of a few minutes on first `make up` (cached afterwards). The binary reports `DEVELOPMENT.GOGET` as its version because the plain `go build` skips MinIO's release ldflags; the source is the pinned tag.
+- *Risk:* The MinIO community edition gets no further updates. Acceptable for a local-only dev store; never deployed (cloud uses S3, per ADR 0001).
+**Alternatives considered:**
+- SeaweedFS: mature, Apache-2.0, pullable image. Needs an S3 credentials config file, a different healthcheck, and doc/spec renames. Best fallback if building from source ever breaks.
+- RustFS: closest prebuilt drop-in for MinIO (similar env vars and console), but a younger, less proven project.
+- Garage: pullable, but requires layout initialisation and key import via its CLI, adding bootstrap steps.
+
 ## Template for new entries
 
 ```
