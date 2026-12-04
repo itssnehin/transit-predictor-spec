@@ -22,9 +22,7 @@ if TYPE_CHECKING:
 logger = logging.getLogger(__name__)
 
 
-def make_server(
-    port: int, pollers: list[FeedPoller]
-) -> ThreadingHTTPServer:
+def make_server(port: int, pollers: list[FeedPoller]) -> ThreadingHTTPServer:
     """Create (but do not start) the health/metrics HTTP server.
 
     Args:
@@ -52,9 +50,7 @@ def make_server(
             else:
                 self._respond(404, "text/plain", b"not found")
 
-        def _respond(
-            self, status: int, content_type: str, body: bytes
-        ) -> None:
+        def _respond(self, status: int, content_type: str, body: bytes) -> None:
             """Send a simple HTTP response."""
             self.send_response(status)
             self.send_header("Content-Type", content_type)

@@ -38,9 +38,7 @@ def _schedule(n_stops: int = 4) -> TripSchedule:
         )
         for seq in range(1, n_stops + 1)
     )
-    return TripSchedule(
-        trip_id="T1", route_id="199", service_date=SERVICE_DATE, stops=stops
-    )
+    return TripSchedule(trip_id="T1", route_id="199", service_date=SERVICE_DATE, stops=stops)
 
 
 def _obs(
@@ -157,9 +155,7 @@ def test_stopped_at_jump_imputes_intermediates_and_records_real_arrival() -> Non
 
 def test_incoming_at_does_not_record_the_target_stop() -> None:
     schedule = _schedule()
-    events = derive_arrivals(
-        schedule, [_obs(2, INCOMING_AT, _sched_ts(schedule, 2))]
-    )
+    events = derive_arrivals(schedule, [_obs(2, INCOMING_AT, _sched_ts(schedule, 2))])
     # Approaching stop 2 proves stop 1 was passed, but 2 itself is not arrived.
     assert [e.stop_sequence for e in events] == [1]
     assert events[0].observed_delay_imputed is True
@@ -200,9 +196,7 @@ def test_cancelled_trip_emits_nothing_further() -> None:
 def test_unknown_status_is_ignored(caplog) -> None:
     schedule = _schedule()
     with caplog.at_level(logging.WARNING):
-        events = derive_arrivals(
-            schedule, [_obs(1, "TELEPORTING", _sched_ts(schedule, 1))]
-        )
+        events = derive_arrivals(schedule, [_obs(1, "TELEPORTING", _sched_ts(schedule, 1))])
     assert events == []
     assert any("Unknown current_status" in r.message for r in caplog.records)
 
@@ -217,9 +211,7 @@ def test_missing_sequence_or_status_is_skipped() -> None:
 def test_stopped_at_unscheduled_sequence_warns_but_imputes_earlier(caplog) -> None:
     schedule = _schedule(n_stops=4)
     with caplog.at_level(logging.WARNING):
-        events = derive_arrivals(
-            schedule, [_obs(9, STOPPED_AT, _sched_ts(schedule, 4))]
-        )
+        events = derive_arrivals(schedule, [_obs(9, STOPPED_AT, _sched_ts(schedule, 4))])
     # Sequence 9 is not in the schedule: no real arrival for it, but all four
     # scheduled stops are before it and get imputed.
     assert [e.stop_sequence for e in events] == [1, 2, 3, 4]
@@ -230,9 +222,7 @@ def test_stopped_at_unscheduled_sequence_warns_but_imputes_earlier(caplog) -> No
 def test_did_not_observe_tail_stops_emit_nothing() -> None:
     schedule = _schedule()
     # Vehicle seen at stop 1, then silence: stops 2-4 have no pass evidence.
-    events = derive_arrivals(
-        schedule, [_obs(1, STOPPED_AT, _sched_ts(schedule, 1))]
-    )
+    events = derive_arrivals(schedule, [_obs(1, STOPPED_AT, _sched_ts(schedule, 1))])
     assert [e.stop_sequence for e in events] == [1]
 
 
@@ -253,9 +243,7 @@ def test_event_ids_are_deterministic_across_reprocessing() -> None:
 
 def test_temporal_features_use_brisbane_local_time() -> None:
     schedule = _schedule()
-    events = derive_arrivals(
-        schedule, [_obs(1, STOPPED_AT, _sched_ts(schedule, 1))]
-    )
+    events = derive_arrivals(schedule, [_obs(1, STOPPED_AT, _sched_ts(schedule, 1))])
     # Scheduled 08:00 Monday Brisbane — not the 22:00-Sunday it is in UTC.
     assert events[0].day_of_week == 0
     assert events[0].hour_of_day == 8

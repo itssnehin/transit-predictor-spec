@@ -137,9 +137,7 @@ class ArrivalPipeline:
         )
         return tracked.tracker.observe(observation)
 
-    def _handle_trip_update(
-        self, payload: dict[str, Any], envelope: dict[str, Any]
-    ) -> None:
+    def _handle_trip_update(self, payload: dict[str, Any], envelope: dict[str, Any]) -> None:
         """Trip updates feed ground truth only via cancellations (spec)."""
         trip = payload.get("trip") or {}
         if trip.get("schedule_relationship") != _CANCELED:

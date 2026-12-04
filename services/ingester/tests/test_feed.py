@@ -16,6 +16,7 @@ from services.ingester.producer import KafkaProducer
 # Fixtures
 # ---------------------------------------------------------------------------
 
+
 def _make_config() -> IngesterConfig:
     return IngesterConfig(
         kafka_bootstrap_servers="localhost:9092",
@@ -49,6 +50,7 @@ def _make_vp_feed(num_vehicles: int) -> bytes:
 # ---------------------------------------------------------------------------
 # poll_once tests
 # ---------------------------------------------------------------------------
+
 
 @respx.mock
 def test_poll_once_publishes_correct_count() -> None:
@@ -122,6 +124,7 @@ def test_poll_once_envelope_has_expected_fields() -> None:
 # Error handling tests
 # ---------------------------------------------------------------------------
 
+
 @respx.mock
 def test_poll_with_retry_returns_none_on_4xx() -> None:
     respx.get("http://fake.translink/vp").mock(return_value=httpx.Response(404))
@@ -154,6 +157,7 @@ def test_poll_with_retry_returns_none_after_exhausted_5xx_retries() -> None:
 # ---------------------------------------------------------------------------
 # Readiness probe test
 # ---------------------------------------------------------------------------
+
 
 def test_is_ready_false_before_first_poll() -> None:
     mock_producer = MagicMock(spec=KafkaProducer)

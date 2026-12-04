@@ -1,18 +1,20 @@
 # Roadmap
 
+**Progress (2026-12-04):** Phases 0–2 merged to `master`; four Phase 1–2 items remain open (marked below). Next: Phase 3.
+
 A 6-month phased build, paced for ~10 hours/week. Each phase ends with a demonstrable, screenshotable milestone.
 
 ## Phase 0: Foundation (Week 1)
 
 **Goal:** environment ready, repo skeletoned, first ingester running.
 
-- [ ] Initialise repository with this spec folder copied in
-- [ ] Set up Python project: `uv` for dependency management, `pyproject.toml`, `ruff` for linting, `pytest` for tests
-- [ ] Set up `pre-commit` hooks (ruff, type checks, secret scanning)
-- [ ] Create base `docker-compose.yml` with Redpanda (Kafka), MinIO, Postgres
-- [ ] Verify Compose stack comes up clean with `make up`
-- [ ] Write a 30-line ingester that polls TransLink vehicle positions once and prints the count of records — no Kafka yet, just confirm the feed works
-- [ ] Document any deviations from spec in `docs/DECISIONS.md` (Architecture Decision Records)
+- [x] Initialise repository with this spec folder copied in
+- [x] Set up Python project: `uv` for dependency management, `pyproject.toml`, `ruff` for linting, `pytest` for tests
+- [x] Set up `pre-commit` hooks (ruff, type checks, secret scanning)
+- [x] Create base `docker-compose.yml` with Redpanda (Kafka), MinIO, Postgres
+- [x] Verify Compose stack comes up clean with `make up`
+- [x] Write a 30-line ingester that polls TransLink vehicle positions once and prints the count of records — no Kafka yet, just confirm the feed works
+- [x] Document any deviations from spec in `docs/DECISIONS.md` (Architecture Decision Records)
 
 **Deliverable:** screenshot of terminal showing live TransLink data being pulled. Committed `Makefile` with `make up`, `make down`, `make test` targets.
 
@@ -22,13 +24,13 @@ A 6-month phased build, paced for ~10 hours/week. Each phase ends with a demonst
 
 **Goal:** continuous flow of live data from TransLink into Kafka, retained as raw Parquet on MinIO.
 
-- [ ] Implement full ingester service per `specs/INGESTER.md`
-- [ ] Containerise ingester; runs in Compose
-- [ ] Kafka topics created with appropriate partitioning
-- [ ] Implement a simple Kafka consumer that drains to MinIO (one consumer per topic, batched writes)
-- [ ] Run the stack continuously for 24 hours; verify no crashes, no data loss
-- [ ] Write integration test: ingester → kafka → consumer → object store, with a mocked TransLink endpoint
-- [ ] Document the realistic data rate (records/min) and storage rate (MB/day)
+- [x] Implement full ingester service per `specs/INGESTER.md`
+- [x] Containerise ingester; runs in Compose
+- [x] Kafka topics created with appropriate partitioning
+- [x] Implement a simple Kafka consumer that drains to MinIO (one consumer per topic, batched writes)
+- [ ] Run the stack continuously for 24 hours; verify no crashes, no data loss *(not yet evidenced in repo)*
+- [ ] Write integration test: ingester → kafka → consumer → object store, with a mocked TransLink endpoint *(partial: `services/ingester/tests/test_integration.py` covers mocked feed → Kafka → consumer; object-store leg not yet tested)*
+- [ ] Document the realistic data rate (records/min) and storage rate (MB/day) *(`docs/DATA.md` still holds pre-build estimates, not measured rates)*
 
 **Deliverable:** 24 hours of ingested data sitting in MinIO. A query (Python script) that loads it and prints summary stats: number of vehicles seen, distinct routes, time coverage.
 
@@ -38,13 +40,13 @@ A 6-month phased build, paced for ~10 hours/week. Each phase ends with a demonst
 
 **Goal:** raw events transformed into the `arrivals` table with observed delays.
 
-- [ ] Download static GTFS, load into Postgres
-- [ ] Implement Spark Structured Streaming job per `specs/STREAM_PROCESSOR.md`
-- [ ] Ground truth computation: derive observed arrival times from vehicle position sequences (this is the hardest part of the project — budget extra time)
-- [ ] Edge case handling per `docs/DATA.md`
-- [ ] Write to curated Parquet in MinIO, partitioned by date
-- [ ] Unit tests for ground truth derivation against hand-crafted fixtures
-- [ ] Sanity check: plot scheduled vs observed arrivals for one route on one day; eyeball for sanity
+- [x] Download static GTFS, load into Postgres
+- [x] Implement Spark Structured Streaming job per `specs/STREAM_PROCESSOR.md`
+- [x] Ground truth computation: derive observed arrival times from vehicle position sequences (this is the hardest part of the project — budget extra time)
+- [x] Edge case handling per `docs/DATA.md`
+- [x] Write to curated Parquet in MinIO, partitioned by date
+- [x] Unit tests for ground truth derivation against hand-crafted fixtures
+- [ ] Sanity check: plot scheduled vs observed arrivals for one route on one day; eyeball for sanity *(notebook has the delay histogram only; per-route plot not yet added)*
 
 **Deliverable:** `arrivals` Parquet files in MinIO for the data accumulated so far. A Jupyter notebook in `notebooks/` showing a histogram of `observed_delay_s` — does it look like a transit delay distribution? (Long right tail, mode slightly positive, some negatives.)
 

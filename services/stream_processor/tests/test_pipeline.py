@@ -29,9 +29,7 @@ def _schedule(trip_id: str = "T1") -> TripSchedule:
         )
         for seq in range(1, 5)
     )
-    return TripSchedule(
-        trip_id=trip_id, route_id="199", service_date=SERVICE_DATE, stops=stops
-    )
+    return TripSchedule(trip_id=trip_id, route_id="199", service_date=SERVICE_DATE, stops=stops)
 
 
 class _FakeRepo:
@@ -104,9 +102,7 @@ def test_position_record_produces_arrival_event() -> None:
     schedule = _schedule()
     epoch = _epoch(schedule, 1, offset_s=90)
 
-    events = pipeline.process_records(
-        [_vp("T1", 1, "STOPPED_AT", epoch)], now=_mid_trip(schedule)
-    )
+    events = pipeline.process_records([_vp("T1", 1, "STOPPED_AT", epoch)], now=_mid_trip(schedule))
 
     assert len(events) == 1
     assert events[0].trip_id == "T1"
@@ -134,12 +130,8 @@ def test_state_persists_across_micro_batches() -> None:
     schedule = _schedule()
     now = _mid_trip(schedule)
 
-    first = pipeline.process_records(
-        [_vp("T1", 1, "STOPPED_AT", _epoch(schedule, 1))], now=now
-    )
-    second = pipeline.process_records(
-        [_vp("T1", 2, "STOPPED_AT", _epoch(schedule, 2))], now=now
-    )
+    first = pipeline.process_records([_vp("T1", 1, "STOPPED_AT", _epoch(schedule, 1))], now=now)
+    second = pipeline.process_records([_vp("T1", 2, "STOPPED_AT", _epoch(schedule, 2))], now=now)
 
     assert [e.stop_sequence for e in first] == [1]
     # Batch 2 emits only stop 2 — stop 1 is remembered, not re-imputed.
@@ -165,9 +157,7 @@ def test_cancellation_suppresses_later_positions() -> None:
     now = _mid_trip(schedule)
 
     pipeline.process_records([_cancel("T1", _epoch(schedule, 1))], now=now)
-    events = pipeline.process_records(
-        [_vp("T1", 2, "STOPPED_AT", _epoch(schedule, 2))], now=now
-    )
+    events = pipeline.process_records([_vp("T1", 2, "STOPPED_AT", _epoch(schedule, 2))], now=now)
 
     assert events == []
 
@@ -177,9 +167,7 @@ def test_state_evicted_after_scheduled_end_plus_watermark() -> None:
     schedule = _schedule()
     now = _mid_trip(schedule)
 
-    pipeline.process_records(
-        [_vp("T1", 1, "STOPPED_AT", _epoch(schedule, 1))], now=now
-    )
+    pipeline.process_records([_vp("T1", 1, "STOPPED_AT", _epoch(schedule, 1))], now=now)
     assert pipeline.active_trips == 1
 
     scheduled_end = schedule.stops[-1].scheduled_arrival_ts

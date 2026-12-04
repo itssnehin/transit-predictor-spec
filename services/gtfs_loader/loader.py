@@ -222,9 +222,7 @@ def _load_calendar(cur: Cursor[object], zf: zipfile.ZipFile) -> int:
                 _txt(r.get("end_date", "")),
             )
 
-    n = _copy_into(
-        cur, "gtfs_calendar", ["service_id", *days, "start_date", "end_date"], rows()
-    )
+    n = _copy_into(cur, "gtfs_calendar", ["service_id", *days, "start_date", "end_date"], rows())
     logger.info("Loaded gtfs_calendar rows=%d", n)
     return n
 
@@ -240,9 +238,7 @@ def _load_calendar_dates(cur: Cursor[object], zf: zipfile.ZipFile) -> int:
                 _int(r.get("exception_type", "")),
             )
 
-    n = _copy_into(
-        cur, "gtfs_calendar_dates", ["service_id", "date", "exception_type"], rows()
-    )
+    n = _copy_into(cur, "gtfs_calendar_dates", ["service_id", "date", "exception_type"], rows())
     logger.info("Loaded gtfs_calendar_dates rows=%d", n)
     return n
 

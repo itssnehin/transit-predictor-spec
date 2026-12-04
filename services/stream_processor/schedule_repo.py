@@ -164,9 +164,7 @@ class ScheduleRepository:
         for service_id, date_str, exception_type in self._query(
             "SELECT service_id, date, exception_type FROM gtfs_calendar_dates"
         ):
-            self._exceptions.setdefault(service_id, {})[parse_gtfs_date(date_str)] = (
-                exception_type
-            )
+            self._exceptions.setdefault(service_id, {})[parse_gtfs_date(date_str)] = exception_type
         logger.info(
             "Calendar loaded: %d services, %d exception dates",
             len(self._calendar),

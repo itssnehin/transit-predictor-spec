@@ -33,6 +33,7 @@ from services.ingester.producer import KafkaProducer
 # Helpers
 # ---------------------------------------------------------------------------
 
+
 def _make_vp_feed(num_vehicles: int) -> bytes:
     """Return a serialised FeedMessage with *num_vehicles* VehiclePosition entities."""
     feed = gtfs_realtime_pb2.FeedMessage()
@@ -86,6 +87,7 @@ def _drain_topic(bootstrap: str, topic: str, expected: int, timeout: float = 15.
 # ---------------------------------------------------------------------------
 # Integration test
 # ---------------------------------------------------------------------------
+
 
 @pytest.mark.integration
 def test_poll_cycle_produces_records_to_kafka() -> None:

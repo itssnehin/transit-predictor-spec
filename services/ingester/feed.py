@@ -86,25 +86,17 @@ class FeedPoller:
         while True:
             # Schedule next poll with ±5 s jitter (spec requirement)
             jitter = random.uniform(-5.0, 5.0)
-            next_poll_at = (
-                time.monotonic() + self._config.poll_interval_seconds + jitter
-            )
+            next_poll_at = time.monotonic() + self._config.poll_interval_seconds + jitter
 
             count = self._poll_with_retry()
             if count is not None:
                 self._last_successful_poll_at = time.time()
-                m.seconds_since_last_successful_poll.labels(
-                    feed=self._feed_name
-                ).set(0)
-                logger.info(
-                    "Polled feed=%s records=%d", self._feed_name, count
-                )
+                m.seconds_since_last_successful_poll.labels(feed=self._feed_name).set(0)
+                logger.info("Polled feed=%s records=%d", self._feed_name, count)
             else:
                 if self._last_successful_poll_at is not None:
                     age = time.time() - self._last_successful_poll_at
-                    m.seconds_since_last_successful_poll.labels(
-                        feed=self._feed_name
-                    ).set(age)
+                    m.seconds_since_last_successful_poll.labels(feed=self._feed_name).set(age)
 
             sleep_s = max(0.0, next_poll_at - time.monotonic())
             time.sleep(sleep_s)
@@ -208,7 +200,8 @@ class FeedPoller:
     # ------------------------------------------------------------------
 
     def _entity_to_payload(
-        self, entity: Any  # noqa: ANN401 — protobuf FeedEntity has no stubs
+        self,
+        entity: Any,  # noqa: ANN401 — protobuf FeedEntity has no stubs
     ) -> dict[str, Any] | None:
         """Convert the relevant sub-message of a FeedEntity to a plain dict.
 
